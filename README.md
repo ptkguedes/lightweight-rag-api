@@ -1,5 +1,7 @@
 # Lightweight RAG API
 
+[![CI](https://github.com/ptkguedes/lightweight-rag-api/actions/workflows/ci.yml/badge.svg)](https://github.com/ptkguedes/lightweight-rag-api/actions/workflows/ci.yml)
+
 A small FastAPI service that embeds documents with a local Sentence Transformer model and retrieves the closest matches from a persistent ChromaDB collection.
 
 ## Overview
@@ -27,7 +29,7 @@ Pinned in `requirements.txt`:
 - NumPy `1.26.4`
 - `posthog` `3.5.0` (declared alongside ChromaDB)
 
-No environment variables are required. Vector data is written to `./chroma_db`, which is listed in `.gitignore`. API tests live in `tests/` and run with `pytest` after `pip install -r requirements-dev.txt`. They stub the embedding model and use a temporary Chroma directory, so they do not download `all-MiniLM-L6-v2`.
+No environment variables are required. Vector data is written to `./chroma_db`, which is listed in `.gitignore`. API tests live in `tests/` and run with `pytest` after `pip install -r requirements-dev.txt`. They stub the embedding model and use a temporary Chroma directory, so they do not download `all-MiniLM-L6-v2`. GitHub Actions installs those dependencies and runs `ruff check` and `pytest` on every push and pull request.
 
 ## Architecture
 
@@ -115,26 +117,22 @@ curl -s http://localhost:8000/api/v1/health
 .
 ├── main.py                 # The running FastAPI app (schemas, embeddings, routes)
 ├── requirements.txt
-├── requirements-dev.txt    # pytest and httpx for tests/test_api.py
+├── requirements-dev.txt    # pytest, httpx, and ruff
 ├── Dockerfile              # Image that installs requirements.txt and serves main:app
 ├── pytest.ini              # Puts the repo root on sys.path for pytest
+├── .github/workflows/ci.yml
 ├── tests/
 │   └── test_api.py
-├── app/                    # Package skeleton only; the modules are empty
-│   ├── __init__.py
-│   ├── main.py
-│   ├── schemas.py
-│   ├── routers/
-│   │   ├── __init__.py
-│   │   └── rag_router.py
-│   └── services/
-│       ├── __init__.py
-│       └── rag_service.py
+├── LICENSE
 └── README.md
 ```
 
 ## Roadmap
 
-The layout already sketches a packaged FastAPI app (`app/main.py`, `app/routers/rag_router.py`, `app/schemas.py`, `app/services/rag_service.py`), but those files are empty. All behavior is still in the root `main.py`.
+The running application is the single module `main.py`. The `Dockerfile` builds a Python 3.11 image that installs `requirements.txt` and serves that app with Uvicorn. Python 3.11 is the newest CPython release with a published wheel for `chroma-hnswlib` `0.7.3` (the version ChromaDB `0.4.24` pins). The Chroma directory is a volume at `/app/chroma_db`.
 
-The `Dockerfile` builds a Python 3.11 image that installs `requirements.txt` and serves that root app with Uvicorn. Python 3.11 is the newest CPython release with a published wheel for `chroma-hnswlib` `0.7.3` (the version ChromaDB `0.4.24` pins). The Chroma directory is a volume at `/app/chroma_db`. Natural next steps are to move the current routes and schemas into the package, and decide whether to add a generation step on top of the retrieved context.
+A generation step on top of the retrieved context is out of scope. This API returns matching documents and does not call a language model.
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Patrick Guedes de Melo.

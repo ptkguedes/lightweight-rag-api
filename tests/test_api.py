@@ -43,8 +43,9 @@ def client(tmp_path, monkeypatch):
 
     real_client = chromadb.PersistentClient
 
-    def persistent_client(path="./chroma_db", *args, **kwargs):
-        return real_client(path=str(tmp_path / "chroma"), *args, **kwargs)
+    def persistent_client(*args, **kwargs):
+        kwargs["path"] = str(tmp_path / "chroma")
+        return real_client(*args, **kwargs)
 
     monkeypatch.setattr(main.chromadb, "PersistentClient", persistent_client)
 

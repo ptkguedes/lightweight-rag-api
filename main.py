@@ -1,8 +1,8 @@
 from contextlib import asynccontextmanager
 
+import chromadb
 from fastapi import FastAPI, HTTPException, status
 from pydantic import BaseModel
-import chromadb
 from sentence_transformers import SentenceTransformer
 
 
